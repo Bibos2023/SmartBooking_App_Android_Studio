@@ -30,19 +30,16 @@ public class BookingsActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_bookings);
 
-        // 1. Σύνδεση με τα ΝΕΑ IDs του XML που φτιάξαμε!
         recyclerView = findViewById(R.id.recycler_view_bookings);
         swipeRefreshLayout = findViewById(R.id.swipe_refresh_bookings);
         progressBar = findViewById(R.id.progress_bar_bookings);
 
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
 
-        // 2. Το Κουμπί "Πίσω" της μπλε μπάρας
         findViewById(R.id.btn_back_bookings).setOnClickListener(v -> {
-            finish(); // Κλείνει την οθόνη και γυρνάει στην αρχική
+            finish();
         });
 
-        // 3. Swipe to Delete (Διαγραφή Κράτησης)
         new ItemTouchHelper(new ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT | ItemTouchHelper.RIGHT) {
             @Override
             public boolean onMove(@NonNull RecyclerView recyclerView, @NonNull RecyclerView.ViewHolder viewHolder, @NonNull RecyclerView.ViewHolder target) {
@@ -66,7 +63,11 @@ public class BookingsActivity extends AppCompatActivity {
                             .setPositiveButton("Ναι, Διαγραφή", (dialog, which) -> {
                                 adapter.removeBooking(position);
 
-                                RetrofitClient.getApiService().deleteBooking(bookingId).enqueue(new Callback<Void>() {
+
+                                ApiService apiService = RetrofitClient.getClient(BookingsActivity.this).create(ApiService.class);
+
+                                apiService.deleteBooking(bookingId).enqueue(new Callback<Void>() {
+
                                     @Override
                                     public void onResponse(Call<Void> call, Response<Void> response) {
                                         if (response.isSuccessful()) {
@@ -92,19 +93,19 @@ public class BookingsActivity extends AppCompatActivity {
             }
         }).attachToRecyclerView(recyclerView);
 
-        // 4. Ανανέωση με τράβηγμα προς τα κάτω
         if (swipeRefreshLayout != null) {
             swipeRefreshLayout.setOnRefreshListener(this::fetchBookings);
         }
 
-        // Φέρνουμε τις κρατήσεις μόλις ανοίξει η οθόνη
         fetchBookings();
     }
 
     private void fetchBookings() {
         if (progressBar != null) progressBar.setVisibility(View.VISIBLE);
 
-        Call<List<BookingDetail>> call = RetrofitClient.getApiService().getAllBookingDetails();
+        ApiService apiService = RetrofitClient.getClient(this).create(ApiService.class);
+
+        Call<List<BookingDetail>> call = apiService.getAllBookingDetails();
 
         call.enqueue(new Callback<List<BookingDetail>>() {
             @Override
@@ -115,21 +116,17 @@ public class BookingsActivity extends AppCompatActivity {
                 if (response.isSuccessful() && response.body() != null) {
                     List<BookingDetail> allBookings = response.body();
 
-                    // --- ΝΕΟΣ ΚΩΔΙΚΑΣ: ΕΛΕΓΧΟΣ ΓΙΑ ΦΙΛΤΡΟ ---
                     String filterEmail = getIntent().getStringExtra("FILTER_EMAIL");
 
                     if (filterEmail != null && !filterEmail.isEmpty()) {
-                        // Αν υπάρχει φίλτρο (συγκεκριμένος πελάτης), φτιάχνουμε μια νέα άδεια λίστα
                         java.util.List<BookingDetail> filteredBookings = new java.util.ArrayList<>();
 
-                        // Κρατάμε ΜΟΝΟ τα ραντεβού που ταιριάζουν στο email
                         for (BookingDetail detail : allBookings) {
                             if (detail.getBooking().getUser().getEmail().equals(filterEmail)) {
                                 filteredBookings.add(detail);
                             }
                         }
 
-                        // Ενημερώνουμε την οθόνη με τη φιλτραρισμένη λίστα
                         BookingAdapter adapter = new BookingAdapter(filteredBookings);
                         recyclerView.setAdapter(adapter);
 
@@ -138,11 +135,9 @@ public class BookingsActivity extends AppCompatActivity {
                         }
 
                     } else {
-                        // Αν δεν υπάρχει φίλτρο (π.χ. πατήσαμε "Όλες οι Κρατήσεις" από την Αρχική), τα δείχνουμε όλα!
                         BookingAdapter adapter = new BookingAdapter(allBookings);
                         recyclerView.setAdapter(adapter);
                     }
-                    // --- ΤΕΛΟΣ ΝΕΟΥ ΚΩΔΙΚΑ ---
 
                 } else {
                     Toast.makeText(BookingsActivity.this, "Αποτυχία φόρτωσης κρατήσεων", Toast.LENGTH_SHORT).show();

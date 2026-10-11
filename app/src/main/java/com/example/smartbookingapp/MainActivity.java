@@ -9,6 +9,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
+import android.widget.Button;
 import android.widget.Toast;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
@@ -32,7 +33,6 @@ public class MainActivity extends AppCompatActivity {
         recyclerView = findViewById(R.id.recycler_view);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
 
-        // --- SWIPE TO DELETE ΧΡΗΣΤΗ ΜΕ ΕΠΙΒΕΒΑΙΩΣΗ ---
         new ItemTouchHelper(new ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT | ItemTouchHelper.RIGHT) {
             @Override
             public boolean onMove(@NonNull RecyclerView recyclerView, @NonNull RecyclerView.ViewHolder viewHolder, @NonNull RecyclerView.ViewHolder target) {
@@ -57,7 +57,9 @@ public class MainActivity extends AppCompatActivity {
 
                                 adapter.removeUser(position);
 
-                                RetrofitClient.getApiService().deleteUser(userId).enqueue(new Callback<Void>() {
+                                ApiService apiService = RetrofitClient.getClient(MainActivity.this).create(ApiService.class);
+
+                                apiService.deleteBooking(userId).enqueue(new Callback<Void>() {
                                     @Override
                                     public void onResponse(Call<Void> call, Response<Void> response) {
                                         if (response.isSuccessful()) {
@@ -98,10 +100,35 @@ public class MainActivity extends AppCompatActivity {
             Intent intent = new Intent(MainActivity.this, BookingsActivity.class);
             startActivity(intent);
         });
+
+        // Αρχικοποίηση του κουμπιού και του TokenManager
+        Button btnLogout = findViewById(R.id.btnLogout);
+        TokenManager tokenManager = new TokenManager(this);
+
+        btnLogout.setOnClickListener(v -> {
+            // 1. Σβήνουμε το Token από το SharedPreferences
+            tokenManager.clearToken();
+
+            // 2. Δημιουργούμε την επιστροφή στο LoginActivity
+            Intent intent = new Intent(MainActivity.this, LoginActivity.class);
+
+            // 3. Καθαρισμός Ιστορικού (Κρίσιμο για την ασφάλεια)
+            // Αυτές οι σημαίες (flags) λένε στο Android να κλείσει όλες τις προηγούμενες οθόνες.
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+
+            // 4. Μετάβαση
+            startActivity(intent);
+            finish();
+        });
+
+
     }
 
     private void fetchUsers() {
-        Call<List<User>> call = RetrofitClient.getApiService().getAllUsers();
+
+        ApiService apiService = RetrofitClient.getClient(MainActivity.this).create(ApiService.class);
+
+        Call<List<User>> call = apiService.getAllUsers();
 
         call.enqueue(new Callback<List<User>>() {
             @Override

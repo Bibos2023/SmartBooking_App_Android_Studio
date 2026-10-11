@@ -28,4 +28,7 @@ public interface ApiService {
     @DELETE("users/{id}")
     Call<Void> deleteUser(@Path("id") int id);
 
+    @POST("/auth/login")
+    Call<LoginResponse> loginUser(@Body LoginRequest request);
+
 }

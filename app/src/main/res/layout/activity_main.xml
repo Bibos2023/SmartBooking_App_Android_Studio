@@ -10,10 +10,12 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical">
+
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -38,6 +40,8 @@
                     android:textColor="#ddffffff"
                     android:textSize="14sp" />
 
+
+
                 <Button
                     android:id="@+id/btn_view_bookings"
                     android:layout_width="wrap_content"
@@ -48,6 +52,10 @@
                     android:backgroundTint="#ffffff"
                     android:textStyle="bold"
                     app:cornerRadius="8dp"/>
+
+
+
+
             </LinearLayout>
 
             <TextView
@@ -68,6 +76,15 @@
                 android:layout_marginStart="8dp"
                 android:layout_marginEnd="8dp"
                 android:nestedScrollingEnabled="false" />
+
+
+            <Button
+                android:id="@+id/btnLogout"
+                android:layout_width="287dp"
+                android:layout_height="wrap_content"
+                android:layout_margin="16dp"
+                android:backgroundTint="#D32F2F"
+                android:text="Αποσύνδεση" />
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>

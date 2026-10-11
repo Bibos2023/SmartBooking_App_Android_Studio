@@ -31,7 +31,11 @@ public class AddUserActivity extends AppCompatActivity {
 
             User newUser = new User(first, last, email, phone, "CUSTOMER");
 
-            Call<User> call = RetrofitClient.getApiService().createUser(newUser);
+            // Φτιάχνουμε την επικοινωνία περνώντας το "this" (δηλαδή αυτήν την οθόνη)
+            ApiService apiService = RetrofitClient.getClient(this).create(ApiService.class);
+
+// Κάνουμε κανονικά την κλήση
+            Call<User> call = apiService.createUser(newUser);
             call.enqueue(new Callback<User>() {
                 @Override
                 public void onResponse(Call<User> call, Response<User> response) {
