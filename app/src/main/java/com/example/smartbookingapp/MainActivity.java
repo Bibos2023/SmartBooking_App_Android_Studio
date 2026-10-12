@@ -59,7 +59,7 @@ public class MainActivity extends AppCompatActivity {
 
                                 ApiService apiService = RetrofitClient.getClient(MainActivity.this).create(ApiService.class);
 
-                                apiService.deleteBooking(userId).enqueue(new Callback<Void>() {
+                                apiService.deleteUser(userId).enqueue(new Callback<Void>() {
                                     @Override
                                     public void onResponse(Call<Void> call, Response<Void> response) {
                                         if (response.isSuccessful()) {

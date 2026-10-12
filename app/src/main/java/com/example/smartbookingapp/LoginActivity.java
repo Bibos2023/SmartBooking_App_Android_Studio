@@ -26,7 +26,6 @@ public class LoginActivity extends AppCompatActivity {
         btnLogin = findViewById(R.id.btnLogin);
         tokenManager = new TokenManager(this);
 
-        // Αν ο χρήστης έχει ήδη Token, τον πάμε κατευθείαν στα ραντεβού χωρίς Login!
         if (tokenManager.getToken() != null) {
             goToMainActivity();
         }
@@ -45,10 +44,8 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private void performLogin(String email, String password) {
-        // Φτιάχνουμε το αίτημα (αυτό που κάναμε στο Postman)
         LoginRequest request = new LoginRequest(email, password);
 
-        // Φέρνουμε το Interface του Retrofit (Βάλε το όνομα του δικού σου interface αν διαφέρει)
         ApiService apiService = RetrofitClient.getClient(this).create(ApiService.class);
 
         apiService.loginUser(request).enqueue(new Callback<LoginResponse>() {
@@ -74,7 +71,6 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private void goToMainActivity() {
-        // Άλλαξε το 'MainActivity.class' με το όνομα της κλάσης που δείχνει τη λίστα των κρατήσεων σου
         Intent intent = new Intent(LoginActivity.this, MainActivity.class);
         startActivity(intent);
         finish(); // Κλείνουμε το Login για να μην μπορεί να γυρίσει πίσω με το back button

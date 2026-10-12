@@ -10,7 +10,6 @@ import retrofit2.http.Path;
 
 public interface ApiService {
 
-    //postman to xreiazomaste
     @GET("users")
     Call<List<User>> getAllUsers();
 
@@ -20,11 +19,9 @@ public interface ApiService {
     @GET("booking-details")
     Call<List<BookingDetail>> getAllBookingDetails();
 
-    // Εντολή διαγραφής μιας κράτησης βάσει του ID της
     @DELETE("bookings/{id}")
     Call<Void> deleteBooking(@Path("id") int id);
 
-    // Εντολή διαγραφής ενός χρήστη βάσει του ID του
     @DELETE("users/{id}")
     Call<Void> deleteUser(@Path("id") int id);
 

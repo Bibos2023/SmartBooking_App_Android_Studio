@@ -25,12 +25,10 @@
             android:name=".UserDetailsActivity"
             android:exported="false" />
 
-        <!-- Η MainActivity πλέον δεν είναι η αρχική οθόνη -->
         <activity
             android:name=".MainActivity"
             android:exported="false" />
 
-        <!-- Η νέα αρχική οθόνη της εφαρμογής: LoginActivity -->
         <activity
             android:name=".LoginActivity"
             android:exported="true">
