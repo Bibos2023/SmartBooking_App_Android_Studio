@@ -73,6 +73,6 @@ public class LoginActivity extends AppCompatActivity {
     private void goToMainActivity() {
         Intent intent = new Intent(LoginActivity.this, MainActivity.class);
         startActivity(intent);
-        finish(); // Κλείνουμε το Login για να μην μπορεί να γυρίσει πίσω με το back button
+        finish();
     }
 }

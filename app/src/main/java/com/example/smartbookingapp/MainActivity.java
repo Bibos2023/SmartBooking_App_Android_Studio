@@ -8,6 +8,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import android.app.AlertDialog;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.Toast;
@@ -29,7 +30,6 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        // Σύνδεση με το γραφικό περιβάλλον (XML)
         recyclerView = findViewById(R.id.recycler_view);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
 
@@ -101,19 +101,20 @@ public class MainActivity extends AppCompatActivity {
             startActivity(intent);
         });
 
+        findViewById(R.id.tvCustomerSupport).setOnClickListener(v -> {
+            Intent dialIntent = new Intent(Intent.ACTION_DIAL, Uri.parse("tel:2101234567"));
+            startActivity(dialIntent);
+        });
+
         // Αρχικοποίηση του κουμπιού και του TokenManager
         Button btnLogout = findViewById(R.id.btnLogout);
         TokenManager tokenManager = new TokenManager(this);
 
         btnLogout.setOnClickListener(v -> {
-            // 1. Σβήνουμε το Token από το SharedPreferences
             tokenManager.clearToken();
 
-            // 2. Δημιουργούμε την επιστροφή στο LoginActivity
             Intent intent = new Intent(MainActivity.this, LoginActivity.class);
 
-            // 3. Καθαρισμός Ιστορικού (Κρίσιμο για την ασφάλεια)
-            // Αυτές οι σημαίες (flags) λένε στο Android να κλείσει όλες τις προηγούμενες οθόνες.
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
 
             // 4. Μετάβαση

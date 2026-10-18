@@ -8,7 +8,6 @@ public class User {
     private String phone;
     private String role;
 
-// katskeuastes!!
     public User(String firstName, String lastName, String email, String phone, String role) {
         this.firstName = firstName;
         this.lastName = lastName;
@@ -16,7 +15,7 @@ public class User {
         this.phone = phone;
         this.role = role;
     }
-//Getters
+
     public Integer getId() { return id; }
     public String getFirstName() { return firstName; }
     public String getLastName() { return lastName; }

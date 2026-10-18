@@ -30,21 +30,18 @@ public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.BookingV
         Booking booking = detail.getBooking();
 
         holder.textDate.setText("📅 " + booking.getBookingDatetime().replace("T", "  -  "));
-// Παίρνουμε το αληθινό όνομα της υπηρεσίας από τη Βάση Δεδομένων
         String serviceName = detail.getBooking().getService().getName();
 
 
         int serviceId = detail.getBooking().getService().getId();
 
         String icon = "📅";
-        String finalTitle = detail.getBooking().getService().getName(); // Κρατάμε το όνομα της βάσης για αρχή
+        String finalTitle = detail.getBooking().getService().getName();
 
-        // --- ΕΞΥΠΝΗ ΜΕΤΟΝΟΜΑΣΙΑ ΑΝΑΛΟΓΑ ΜΕ ΤΗΝ ΥΠΗΡΕΣΙΑ ---
         if (serviceId == 1) {
             icon = "🩺";
             finalTitle = "Ιατρικό Ραντεβού"; // Προεπιλογή αν δεν βρεθεί ειδικότητα
 
-            // Διαβάζουμε τις σημειώσεις για να δούμε τι γιατρό διάλεξε!
             if (detail.getPreferences() != null) {
                 String prefsStr = detail.getPreferences().toString();
                 if (prefsStr.contains("Καρδιολόγος")) finalTitle = "Καρδιολογική Εξέταση";
@@ -68,7 +65,6 @@ public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.BookingV
             finalTitle = "Ραντεβού Συνεργείου";
         }
 
-        // Ενώνουμε το εικονίδιο με τον έξυπνο τίτλο και το εμφανίζουμε!
         holder.txtServiceName.setText(icon + " " + finalTitle);
         holder.textCustomer.setText("👤 " + booking.getUser().getFirstName() + " " + booking.getUser().getLastName());
 
@@ -108,12 +104,10 @@ public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.BookingV
 
 
 
-    // Μας επιστρέφει το ραντεβού που βρίσκεται σε μια συγκεκριμένη θέση
     public BookingDetail getBookingAt(int position) {
         return bookingList.get(position);
     }
 
-    // Διαγράφει το ραντεβού από τη μνήμη της συσκευής και ανανεώνει τα γραφικά
     public void removeBooking(int position) {
         bookingList.remove(position);
         notifyItemRemoved(position);
@@ -158,7 +152,7 @@ public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.BookingV
             case "car_problem": return "Πρόβλημα Οχήματος";
             case "general_notes": return "Γενικές Σημειώσεις";
             case "stay_duration": return "Διανυκτερεύσεις";
-            case "doctor_specialty": return "Ειδικότητα Γιατρού"; // ΝΕΑ ΓΡΑΜΜΗ!
+            case "doctor_specialty": return "Ειδικότητα Γιατρού";
             // ----------------------------
 
             default: return key;

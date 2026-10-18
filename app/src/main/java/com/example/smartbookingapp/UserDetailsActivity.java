@@ -11,10 +11,9 @@ public class UserDetailsActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_user_details);
 
-        // Ξυπνάμε το βελάκι επιστροφής στην πάνω μπάρα!
         if (getSupportActionBar() != null) {
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-            getSupportActionBar().setTitle("Επιστροφή"); // Αλλάζει τον τίτλο της μπάρας
+            getSupportActionBar().setTitle("Επιστροφή");
         }
 
         TextView textName = findViewById(R.id.detail_name);
@@ -36,14 +35,12 @@ public class UserDetailsActivity extends AppCompatActivity {
             intent.putExtra("FILTER_EMAIL", getIntent().getStringExtra("EMAIL"));
             startActivity(intent);
         });
-// Το δικό μας κουμπί επιστροφής
         findViewById(R.id.btn_back_user_details).setOnClickListener(v -> {
-            finish(); // Κλείνει το προφίλ και γυρνάει στην αρχική!
+            finish();
         });
     }
 
 
-    // Τι γίνεται όταν ο χρήστης πατάει τα κουμπιά της πάνω μπάρας;
     @Override
     public boolean onOptionsItemSelected(android.view.MenuItem item) {
         if (item.getItemId() == android.R.id.home) {

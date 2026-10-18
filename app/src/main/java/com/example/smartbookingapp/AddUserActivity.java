@@ -31,7 +31,6 @@ public class AddUserActivity extends AppCompatActivity {
 
             User newUser = new User(first, last, email, phone, "CUSTOMER");
 
-            // Φτιάχνουμε την επικοινωνία περνώντας το "this" (δηλαδή αυτήν την οθόνη)
             ApiService apiService = RetrofitClient.getClient(this).create(ApiService.class);
 
 // Κάνουμε κανονικά την κλήση

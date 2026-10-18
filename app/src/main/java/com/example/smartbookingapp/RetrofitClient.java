@@ -13,16 +13,14 @@ import java.io.IOException;
 
 public class RetrofitClient {
 
-    private static final String BASE_URL = "http://10.0.2.2:8080/"; // Το 10.0.2.2 είναι το localhost για τον Android Emulator
+    private static final String BASE_URL = "http://10.0.2.2:8080/";
     private static Retrofit retrofit = null;
 
-    // Πλέον χρειαζόμαστε το Context για να διαβάσουμε το SharedPreferences
     public static Retrofit getClient(Context context) {
         if (retrofit == null) {
 
             TokenManager tokenManager = new TokenManager(context);
 
-            // Φτιάχνουμε τον Παρεμβολέα (Interceptor)
             OkHttpClient client = new OkHttpClient.Builder().addInterceptor(new Interceptor() {
                 @Override
                 public Response intercept(Chain chain) throws IOException {
@@ -38,7 +36,6 @@ public class RetrofitClient {
                 }
             }).build();
 
-            // Χτίζουμε το Retrofit
             retrofit = new Retrofit.Builder()
                     .baseUrl(BASE_URL)
                     .client(client) // Προσθέτουμε τον έξυπνο client
