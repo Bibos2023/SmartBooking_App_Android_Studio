@@ -11,7 +11,12 @@ import java.util.Map;
 
 public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.BookingViewHolder> {
 
-    private List<BookingDetail> bookingList;
+    private static final int SERVICE_DOCTOR = 1;
+    private static final int SERVICE_RESTAURANT = 2;
+    private static final int SERVICE_HOTEL = 3;
+    private static final int SERVICE_MECHANIC = 4;
+
+    private final List<BookingDetail> bookingList;
 
     public BookingAdapter(List<BookingDetail> bookingList) {
         this.bookingList = bookingList;
@@ -29,80 +34,82 @@ public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.BookingV
         BookingDetail detail = bookingList.get(position);
         Booking booking = detail.getBooking();
 
-        holder.textDate.setText("📅 " + booking.getBookingDatetime().replace("T", "  -  "));
-        String serviceName = detail.getBooking().getService().getName();
+        String dateTime = (booking.getBookingDatetime() != null)
+                ? booking.getBookingDatetime().replace("T", "  -  ")
+                : "";
+        holder.textDate.setText("📅 " + dateTime);
 
-
-        int serviceId = detail.getBooking().getService().getId();
-
+        int serviceId = (booking.getService() != null) ? booking.getService().getId() : 0;
         String icon = "📅";
-        String finalTitle = detail.getBooking().getService().getName();
+        String finalTitle = (booking.getService() != null && booking.getService().getName() != null)
+                ? booking.getService().getName()
+                : "Ραντεβού";
 
-        if (serviceId == 1) {
+        if (serviceId == SERVICE_DOCTOR) {
             icon = "🩺";
-            finalTitle = "Ιατρικό Ραντεβού"; // Προεπιλογή αν δεν βρεθεί ειδικότητα
-
-            if (detail.getPreferences() != null) {
-                String prefsStr = detail.getPreferences().toString();
-                if (prefsStr.contains("Καρδιολόγος")) finalTitle = "Καρδιολογική Εξέταση";
-                else if (prefsStr.contains("Παιδίατρος")) finalTitle = "Παιδιατρική Εξέταση";
-                else if (prefsStr.contains("Παθολόγος")) finalTitle = "Παθολογική Εξέταση";
-                else if (prefsStr.contains("Ουρολόγος")) finalTitle = "Ουρολογική Εξέταση";
-                else if (prefsStr.contains("Ψυχολόγος")) finalTitle = "Ψυχολογική Συνεδρία";
-                else if (prefsStr.contains("Γυναικολόγος")) finalTitle = "Γυναικολογική Εξέταση";
-            }
-        }
-        else if (serviceId == 2) {
+            finalTitle = resolveDoctorTitle(detail.getPreferences());
+        } else if (serviceId == SERVICE_RESTAURANT) {
             icon = "🍽️";
-            finalTitle = "Κράτηση Εστιατορίου"; // Διορθώνει τυχόν λάθος όνομα στη βάση
-        }
-        else if (serviceId == 3) {
+            finalTitle = "Κράτηση Εστιατορίου";
+        } else if (serviceId == SERVICE_HOTEL) {
             icon = "🏨";
             finalTitle = "Κράτηση Δωματίου";
-        }
-        else if (serviceId == 4) {
+        } else if (serviceId == SERVICE_MECHANIC) {
             icon = "🚗";
             finalTitle = "Ραντεβού Συνεργείου";
         }
 
         holder.txtServiceName.setText(icon + " " + finalTitle);
-        holder.textCustomer.setText("👤 " + booking.getUser().getFirstName() + " " + booking.getUser().getLastName());
+
+        String customerName = (booking.getUser() != null)
+                ? booking.getUser().getFirstName() + " " + booking.getUser().getLastName()
+                : "Άγνωστος Πελάτης";
+        holder.textCustomer.setText("👤 " + customerName);
 
         StringBuilder notesBuilder = new StringBuilder("Σημειώσεις / Λεπτομέρειες:\n");
 
-        if (detail.getDiagnosticsNotes() != null && !detail.getDiagnosticsNotes().isEmpty()) {
-            for (Map.Entry<String, Object> entry : detail.getDiagnosticsNotes().entrySet()) {
-                notesBuilder.append("• ")
-                        .append(translateKey(entry.getKey()))
-                        .append(": ")
-                        .append(translateValue(entry.getValue()))
-                        .append("\n");
-            }
-        }
-
-        if (detail.getPreferences() != null && !detail.getPreferences().isEmpty()) {
-            for (Map.Entry<String, Object> entry : detail.getPreferences().entrySet()) {
-                notesBuilder.append("• ")
-                        .append(translateKey(entry.getKey()))
-                        .append(": ")
-                        .append(translateValue(entry.getValue()))
-                        .append("\n");
-            }
-        }
+        appendMapEntries(notesBuilder, detail.getDiagnosticsNotes());
+        appendMapEntries(notesBuilder, detail.getPreferences());
 
         if (notesBuilder.toString().equals("Σημειώσεις / Λεπτομέρειες:\n")) {
             notesBuilder.append("Δεν υπάρχουν επιπλέον πληροφορίες.");
         }
 
-        holder.textNotes.setText(notesBuilder.toString());
+        holder.textNotes.setText(notesBuilder.toString().trim());
+    }
+
+    private String resolveDoctorTitle(Map<String, Object> preferences) {
+        if (preferences != null && preferences.get("doctor_specialty") != null) {
+            String specialty = preferences.get("doctor_specialty").toString().trim();
+            switch (specialty) {
+                case "Καρδιολόγος": return "Καρδιολογική Εξέταση";
+                case "Παιδίατρος": return "Παιδιατρική Εξέταση";
+                case "Παθολόγος": return "Παθολογική Εξέταση";
+                case "Ουρολόγος": return "Ουρολογική Εξέταση";
+                case "Ψυχολόγος": return "Ψυχολογική Συνεδρία";
+                case "Γυναικολόγος": return "Γυναικολογική Εξέταση";
+                default: return "Ιατρικό Ραντεβού";
+            }
+        }
+        return "Ιατρικό Ραντεβού";
+    }
+
+    private void appendMapEntries(StringBuilder builder, Map<String, Object> map) {
+        if (map != null && !map.isEmpty()) {
+            for (Map.Entry<String, Object> entry : map.entrySet()) {
+                builder.append("• ")
+                        .append(translateKey(entry.getKey()))
+                        .append(": ")
+                        .append(translateValue(entry.getValue()))
+                        .append("\n");
+            }
+        }
     }
 
     @Override
     public int getItemCount() {
         return bookingList.size();
     }
-
-
 
     public BookingDetail getBookingAt(int position) {
         return bookingList.get(position);
@@ -113,25 +120,26 @@ public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.BookingV
         notifyItemRemoved(position);
     }
 
-
     public static class BookingViewHolder extends RecyclerView.ViewHolder {
         TextView txtServiceName;
-        TextView textDate, textService, textCustomer, textNotes;
-        TextView txtUserName;
-        TextView txtDetails;
+        TextView textDate;
+        TextView textCustomer;
+        TextView textNotes;
+
         public BookingViewHolder(@NonNull View itemView) {
             super(itemView);
             textDate = itemView.findViewById(R.id.text_booking_date);
-
             textCustomer = itemView.findViewById(R.id.text_customer_name);
             textNotes = itemView.findViewById(R.id.text_dynamic_notes);
             txtServiceName = itemView.findViewById(R.id.text_service_name);
         }
-
-
     }
+
     private String translateKey(String key) {
         switch (key) {
+            case "customer_phone": return "Τηλέφωνο Πελάτη";
+            case "selected_professional": return "Επιλεγμένος Επαγγελματίας";
+            case "doctor_specialty": return "Ειδικότητα Γιατρού";
             case "blood_pressure": return "Αρτηριακή Πίεση";
             case "heart_rate": return "Καρδιακός Ρυθμός";
             case "symptoms": return "Συμπτώματα";
@@ -150,11 +158,9 @@ public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.BookingV
             case "guests": return "Αριθμός Ατόμων";
             case "room_type": return "Τύπος Δωματίου";
             case "car_problem": return "Πρόβλημα Οχήματος";
+            case "notes":
             case "general_notes": return "Γενικές Σημειώσεις";
             case "stay_duration": return "Διανυκτερεύσεις";
-            case "doctor_specialty": return "Ειδικότητα Γιατρού";
-            // ----------------------------
-
             default: return key;
         }
     }
@@ -173,6 +179,4 @@ public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.BookingV
             default: return valStr;
         }
     }
-
-
 }

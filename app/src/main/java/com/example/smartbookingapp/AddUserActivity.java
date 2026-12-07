@@ -23,26 +23,37 @@ public class AddUserActivity extends AppCompatActivity {
         Button btnSave = findViewById(R.id.btn_save_user);
 
         btnSave.setOnClickListener(v -> {
+            String first = editFirstName.getText().toString().trim();
+            String last = editLastName.getText().toString().trim();
+            String email = editEmail.getText().toString().trim();
+            String phone = editPhone.getText().toString().trim();
 
-            String first = editFirstName.getText().toString();
-            String last = editLastName.getText().toString();
-            String email = editEmail.getText().toString();
-            String phone = editPhone.getText().toString();
+            if (first.isEmpty() || last.isEmpty() || email.isEmpty() || phone.isEmpty()) {
+                Toast.makeText(AddUserActivity.this, "Συμπληρώστε όλα τα πεδία!", Toast.LENGTH_SHORT).show();
+                return;
+            }
 
-            User newUser = new User(first, last, email, phone, "CUSTOMER");
+            User newUser = new User(first, last, email, phone, "USER");
 
             ApiService apiService = RetrofitClient.getClient(this).create(ApiService.class);
-
-// Κάνουμε κανονικά την κλήση
-            Call<User> call = apiService.createUser(newUser);
+            Call<User> call = apiService.addCustomer(newUser);
             call.enqueue(new Callback<User>() {
                 @Override
                 public void onResponse(Call<User> call, Response<User> response) {
                     if (response.isSuccessful()) {
-                        Toast.makeText(AddUserActivity.this, "Αποθηκεύτηκε επιτυχώς!", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(AddUserActivity.this, "Ο πελάτης προστέθηκε επιτυχώς!", Toast.LENGTH_SHORT).show();
                         finish();
                     } else {
-                        Toast.makeText(AddUserActivity.this, "Σφάλμα αποθήκευσης", Toast.LENGTH_SHORT).show();
+                        String msg = "Σφάλμα αποθήκευσης (" + response.code() + ")";
+                        try {
+                            if (response.errorBody() != null) {
+                                String body = response.errorBody().string();
+                                if (!body.isEmpty()) {
+                                    msg = body;
+                                }
+                            }
+                        } catch (Exception ignored) {}
+                        Toast.makeText(AddUserActivity.this, msg, Toast.LENGTH_LONG).show();
                     }
                 }
 

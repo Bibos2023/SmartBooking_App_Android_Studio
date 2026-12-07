@@ -50,22 +50,20 @@ public class MainActivity extends AppCompatActivity {
 
                     new AlertDialog.Builder(MainActivity.this)
                             .setTitle("Διαγραφή Πελάτη")
-                            .setMessage("Είστε σίγουροι ότι θέλετε να διαγράψετε αυτόν τον πελάτη; Προσοχή: Ενδέχεται να μην επιτρέπεται αν έχει ενεργές κρατήσεις.")
+                            .setMessage("Είστε σίγουροι ότι θέλετε να διαγράψετε αυτόν τον πελάτη από το πελατολόγιό σας; Θα διαγραφούν οριστικά και οι κρατήσεις του σε εσάς.")
                             .setIcon(android.R.drawable.ic_dialog_alert)
                             .setCancelable(false)
                             .setPositiveButton("Ναι, Διαγραφή", (dialog, which) -> {
-
-                                adapter.removeUser(position);
-
                                 ApiService apiService = RetrofitClient.getClient(MainActivity.this).create(ApiService.class);
 
                                 apiService.deleteUser(userId).enqueue(new Callback<Void>() {
                                     @Override
                                     public void onResponse(Call<Void> call, Response<Void> response) {
                                         if (response.isSuccessful()) {
-                                            Toast.makeText(MainActivity.this, "Ο πελάτης διαγράφηκε!", Toast.LENGTH_SHORT).show();
+                                            adapter.removeUser(position);
+                                            Toast.makeText(MainActivity.this, "Ο πελάτης και οι κρατήσεις του διαγράφηκαν!", Toast.LENGTH_SHORT).show();
                                         } else {
-                                            Toast.makeText(MainActivity.this, "Αδύνατη η διαγραφή. Ίσως υπάρχουν ενεργές κρατήσεις.", Toast.LENGTH_LONG).show();
+                                            Toast.makeText(MainActivity.this, "Αδυναμία διαγραφής πελάτη.", Toast.LENGTH_LONG).show();
                                             adapter.notifyItemChanged(position);
                                         }
                                     }
@@ -85,17 +83,12 @@ public class MainActivity extends AppCompatActivity {
             }
         }).attachToRecyclerView(recyclerView);
 
-        // Φόρτωση των χρηστών από τον server
-        fetchUsers();
-
-        // Κουμπί Προσθήκης Νέου Χρήστη (+)
         FloatingActionButton fabAddUser = findViewById(R.id.fab_add_user);
         fabAddUser.setOnClickListener(v -> {
             Intent intent = new Intent(MainActivity.this, AddUserActivity.class);
             startActivity(intent);
         });
 
-        // Κουμπί προβολής όλων των Κρατήσεων (Στο Header)
         findViewById(R.id.btn_view_bookings).setOnClickListener(v -> {
             Intent intent = new Intent(MainActivity.this, BookingsActivity.class);
             startActivity(intent);
@@ -106,7 +99,6 @@ public class MainActivity extends AppCompatActivity {
             startActivity(dialIntent);
         });
 
-        // Αρχικοποίηση του κουμπιού και του TokenManager
         Button btnLogout = findViewById(R.id.btnLogout);
         TokenManager tokenManager = new TokenManager(this);
 
@@ -114,23 +106,23 @@ public class MainActivity extends AppCompatActivity {
             tokenManager.clearToken();
 
             Intent intent = new Intent(MainActivity.this, LoginActivity.class);
-
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
 
-            // 4. Μετάβαση
             startActivity(intent);
             finish();
         });
+    }
 
-
+    @Override
+    protected void onResume() {
+        super.onResume();
+        fetchUsers();
     }
 
     private void fetchUsers() {
-
         ApiService apiService = RetrofitClient.getClient(MainActivity.this).create(ApiService.class);
 
         Call<List<User>> call = apiService.getAllUsers();
-
         call.enqueue(new Callback<List<User>>() {
             @Override
             public void onResponse(Call<List<User>> call, Response<List<User>> response) {

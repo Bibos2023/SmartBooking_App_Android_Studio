@@ -13,8 +13,8 @@ public interface ApiService {
     @GET("users")
     Call<List<User>> getAllUsers();
 
-    @POST("users")
-    Call<User> createUser(@Body User user);
+    @POST("users/customers")
+    Call<User> addCustomer(@Body User user);
 
     @GET("booking-details")
     Call<List<BookingDetail>> getAllBookingDetails();

@@ -12,7 +12,6 @@ public class UserAdapter extends RecyclerView.Adapter<UserAdapter.UserViewHolder
 
     private List<User> userList;
 
-    // Κατασκευαστής
     public UserAdapter(List<User> userList) {
         this.userList = userList;
     }
