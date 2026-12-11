@@ -9,7 +9,6 @@ public class BookingDetail {
     private Map<String, Object> preferences;
     private Map<String, Object> diagnosticsNotes;
 
-    // Getters
     public Integer getId() { return id; }
     public Booking getBooking() { return booking; }
     public Map<String, Object> getPreferences() { return preferences; }
