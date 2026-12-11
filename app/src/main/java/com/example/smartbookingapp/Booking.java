@@ -7,7 +7,7 @@ public class Booking {
     private String bookingDatetime;
     private String status;
 
-    // Getters
+   
     public Integer getId() { return id; }
     public User getUser() { return user; }
     public Service getService() { return service; }
