@@ -1,4 +1,4 @@
-package com.example.smartbookingapp; // Βάλε το δικό σου package
+package com.example.smartbookingapp;
 
 public class LoginRequest {
     private String email;
