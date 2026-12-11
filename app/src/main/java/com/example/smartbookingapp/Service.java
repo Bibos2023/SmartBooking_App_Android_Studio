@@ -1,4 +1,4 @@
-package com.example.smartbookingapp; // Το δικό σου package
+package com.example.smartbookingapp;
 
 public class Service {
     private Integer id;
